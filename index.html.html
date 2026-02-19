@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>나오미의 영어 카드</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:#111;color:#f0ece4;font-family:'Noto Sans KR',sans-serif;min-height:100vh}
+    .app{min-height:100vh;display:flex;flex-direction:column}
+    .hd{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.07);gap:10px;flex-wrap:wrap}
+    .hd-title{font-family:'DM Serif Display',serif;font-size:19px;color:#f0ece4;white-space:nowrap}
+    .hd-title span{color:#c8a96e}
+    .hd-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .shuf{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:5px 12px;cursor:pointer;font-size:12px;color:rgba(240,236,228,0.5);transition:all 0.2s;user-select:none;font-family:'Noto Sans KR',sans-serif}
+    .shuf.on{background:rgba(200,169,110,0.15);border-color:rgba(200,169,110,0.35);color:#c8a96e}
+    .wpills{display:flex;gap:5px;flex-wrap:wrap}
+    .wp{padding:5px 13px;border:1px solid rgba(255,255,255,0.1);background:transparent;color:rgba(240,236,228,0.4);border-radius:20px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;font-size:12px;transition:all 0.18s;white-space:nowrap}
+    .wp:hover{border-color:rgba(255,255,255,0.2);color:rgba(240,236,228,0.7)}
+    .wp.on{background:#c8a96e;border-color:#c8a96e;color:#111;font-weight:700}
+    .wp.wrong-pill.on{background:#e87878;border-color:#e87878;color:#fff}
+    .wp:disabled{opacity:0.25;cursor:not-allowed}
+    .pb-wrap{padding:10px 20px 0}
+    .pb-info{display:flex;justify-content:space-between;font-size:11px;color:rgba(240,236,228,0.35);margin-bottom:5px}
+    .pb{height:3px;background:rgba(255,255,255,0.07);border-radius:99px;overflow:hidden}
+    .pb-fill{height:100%;background:linear-gradient(90deg,#c8a96e,#e8c98e);border-radius:99px;transition:width 0.4s ease}
+    .area{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 18px}
+    .scene{width:100%;max-width:580px;height:250px;perspective:1000px;cursor:pointer}
+    .inner{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform 0.48s cubic-bezier(0.4,0,0.2,1)}
+    .inner.flip{transform:rotateY(180deg)}
+    .face{position:absolute;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;gap:12px}
+    .front{background:linear-gradient(145deg,#1c1c1c,#161616);border:1px solid rgba(255,255,255,0.08);box-shadow:0 18px 44px rgba(0,0,0,0.5)}
+    .back{background:linear-gradient(145deg,#1e1a12,#171310);border:1px solid rgba(200,169,110,0.2);box-shadow:0 18px 44px rgba(200,169,110,0.07);transform:rotateY(180deg)}
+    .lbl{font-size:10px;letter-spacing:0.14em;text-transform:uppercase;opacity:0.28}
+    .week-tag{font-size:10px;background:rgba(200,169,110,0.12);color:#c8a96e;border-radius:10px;padding:2px 10px;letter-spacing:0.05em}
+    .txt-ko{font-size:clamp(15px,2.6vw,20px);line-height:1.65;text-align:center;color:#f0ece4}
+    .txt-en{font-family:'DM Serif Display',serif;font-size:clamp(14px,2.3vw,18px);line-height:1.65;text-align:center;color:#c8a96e;font-style:italic}
+    .hint{font-size:10px;opacity:0.2;margin-top:4px}
+    .nav{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:18px}
+    .nb{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);color:rgba(240,236,228,0.5);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all 0.15s}
+    .nb:hover{background:rgba(255,255,255,0.09);color:#f0ece4}
+    .nb:disabled{opacity:0.2;cursor:not-allowed}
+    .ctr{font-size:12px;color:rgba(240,236,228,0.32);min-width:70px;text-align:center}
+    .acts{display:flex;gap:10px;margin-top:20px;justify-content:center;flex-wrap:wrap}
+    .btn{padding:10px 22px;border-radius:11px;border:none;cursor:pointer;font-family:'Noto Sans KR',sans-serif;font-size:13px;transition:all 0.15s;display:flex;align-items:center;gap:5px}
+    .btn:active{transform:scale(0.96)}
+    .bw{background:rgba(220,80,80,0.13);color:#e87878;border:1px solid rgba(220,80,80,0.2)}
+    .bw:hover{background:rgba(220,80,80,0.2)}
+    .bc{background:rgba(100,200,120,0.1);color:#7dd98e;border:1px solid rgba(100,200,120,0.17)}
+    .bc:hover{background:rgba(100,200,120,0.18)}
+    .bs{background:rgba(255,255,255,0.05);color:rgba(240,236,228,0.38);border:1px solid rgba(255,255,255,0.08)}
+    .bs:hover{background:rgba(255,255,255,0.09)}
+    .bp{background:#c8a96e;color:#111;font-weight:700}
+    .bp:hover{background:#d9bc85}
+    .btn:disabled{opacity:0.3;cursor:not-allowed}
+    .wn{display:inline-flex;align-items:center;gap:5px;background:rgba(220,80,80,0.1);border:1px solid rgba(220,80,80,0.17);border-radius:20px;padding:4px 13px;font-size:11px;color:#e87878;cursor:pointer;margin-top:14px;transition:all 0.15s}
+    .wn:hover{background:rgba(220,80,80,0.17)}
+    .empty{text-align:center;padding:50px 20px}
+    .empty .em{font-size:48px;margin-bottom:12px}
+    .empty h2{font-family:'DM Serif Display',serif;font-size:22px;color:#c8a96e;margin-bottom:8px}
+    .empty p{color:rgba(240,236,228,0.38);font-size:13px;line-height:1.7}
+    .fin{flex:1;display:flex;align-items:center;justify-content:center;padding:36px 18px}
+    .fc{background:linear-gradient(145deg,#1c1c1c,#161616);border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:40px 32px;text-align:center;max-width:440px;width:100%;box-shadow:0 28px 64px rgba(0,0,0,0.55)}
+    .fce{font-size:56px;margin-bottom:16px}
+    .fct{font-family:'DM Serif Display',serif;font-size:26px;color:#c8a96e;margin-bottom:8px}
+    .fcd{color:rgba(240,236,228,0.45);line-height:1.7;font-size:13px;margin-bottom:24px}
+    .sr{display:flex;gap:12px;justify-content:center;margin-bottom:26px;flex-wrap:wrap}
+    .sb{background:rgba(255,255,255,0.05);border-radius:12px;padding:12px 20px;min-width:85px}
+    .sn{font-family:'DM Serif Display',serif;font-size:28px}
+    .sg{color:#7dd98e}
+    .sr2{color:#e87878}
+    .sl{font-size:10px;opacity:0.32;margin-top:2px}
+    .fb{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+    @keyframes pop{0%{transform:scale(0.95);opacity:0.6}100%{transform:scale(1);opacity:1}}
+    .pop{animation:pop 0.25s ease}
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    const ALL_CARDS = [
+      { id: 1, week: "week1", korean: "Skye는 원래 italki에서 만난 나의 영어 튜터였어.", english: "Skye was originally my English tutor on italki." },
+      { id: 2, week: "week1", korean: "그런데 우리는 정말 잘 맞았고, 결국 베스트 프렌드가 되었어.", english: "But we got along really well and eventually became best friends." },
+      { id: 3, week: "week1", korean: "2주 전에 나는 도쿄에서 그녀를 직접 만났어.", english: "Two weeks ago, I met her in Tokyo in person." },
+      { id: 4, week: "week1", korean: "그 시간은 정말 환상적인 추억이었어.", english: "It was such a fantastic memory." },
+      { id: 5, week: "week1", korean: "그녀를 만나보니, 내가 영어로 말하기 전에 아직 생각할 시간이 많이 필요하다는 걸 깨달았어.", english: "When I met her, I realized that I still need a lot of time to think before speaking in English." },
+      { id: 6, week: "week1", korean: "그래서 나는 그녀와 더 자연스럽게 말하기 위해 영어를 배우고 있어.", english: "That's why I'm learning English to speak more naturally with her." },
+      { id: 7, week: "week1", korean: "나는 하루 종일 영어를 공부하려고 노력해, 그런데 공부를 하면 최대 네 시간 정도만 정말 집중할 수 있어.", english: "I'm trying to study English all day, but whenever I study, I can really focus for about four hours." },
+      { id: 8, week: "week1", korean: "네 시간은 이미 대단해!", english: "Four hours is already amazing!" },
+      { id: 9, week: "week1", korean: "나는 매일 네 시간 공부하는 건 정말 힘들다고 생각해", english: "I think studying for four hours every day is really hard." },
+      { id: 10, week: "week1", korean: "정말 잘하고 있어.", english: "You're doing great." },
+      { id: 11, week: "week1", korean: "나는 눈(snow)이 예쁠 거라고 생각했지만, 항상 그런 건 아니야.", english: "I thought snow would be pretty, but it's not always" },
+      { id: 12, week: "week1", korean: "조금 스트레스가 되기도 해.", english: "It's a bit stressful." },
+      { id: 13, week: "week1", korean: "눈이 올 때마다 남편이랑 집 앞의 눈을 치워야 해.", english: "Whenever it snows, my husband and I shovel the snow in front of our house." },
+      { id: 14, week: "week1", korean: "가끔은 아무리 치워도 끝이 안 나.", english: "Sometimes, it never ends, no matter how much I shovel." },
+      { id: 15, week: "week1", korean: "그래서 눈이 올 때마다 스트레스를 받아.", english: "That's why I feel stressed whenever it snows." },
+      { id: 16, week: "week1", korean: "일본으로 가는 비행기에서 외국인이 내 옆자리에 앉았어.", english: "On the plane to Japan, a foreigner sat next to me." },
+      { id: 17, week: "week1", korean: "요즘 영어를 배우고 있어서 그 사람과 이야기하고 싶었어.", english: "I'm learning English these days, so I wanted to talk to him." },
+      { id: 18, week: "week1", korean: "하지만 용기가 없어서 망설이기만 했고 결국 말을 걸지 못했어.", english: "But I didn't have the courage, so I just hesitated and never did it." },
+      { id: 19, week: "week1", korean: "나는 아침에 잘 못 일어나서 조금 피곤해.", english: "Yeah, I'm a bit tired because I'm not good at waking up early." },
+      { id: 20, week: "week1", korean: "하지만 아침 스터디 그룹에 들어가서 오늘은 일찍 일어났어.", english: "But I joined a morning study group, so I woke up early today." },
+      { id: 21, week: "week1", korean: "그래서 오늘 조금 피곤해.", english: "That's why I'm a bit tired today." },
+      { id: 22, week: "week1", korean: "피곤할 때마다 나는 몸을 움직이려고 해.", english: "Whenever I feel tired, I try to move my body." },
+      { id: 23, week: "week1", korean: "그게 정신 건강에도 도움이 되고 건강을 유지하는 데도 도움이 돼.", english: "It really helps my mental health and helps me stay healthy." },
+      { id: 24, week: "week1", korean: "솔직히 말하면, 쉬고 싶어.", english: "To be honest, I want to take a break." },
+      { id: 25, week: "week1", korean: "하지만 영어를 위해 아침 루틴을 지키고 싶어서 쉬지 않을 거야.", english: "But I won't do that because I want to stick to my morning routine for my English." },
+      { id: 26, week: "week1", korean: "처음에는, 2년 전에 남편과 몰디브로 여행을 갔어.", english: "In the first place, two years ago, my husband and I went on a trip to the Maldives." },
+      { id: 27, week: "week1", korean: "샤워를 막 시작했을 때 직원이 방 청소를 하려고 들어왔어.", english: "I had just started taking a shower when a staff member came into my room to clean." },
+      { id: 28, week: "week1", korean: '"나중에 와 주세요"라고 말하고 싶었지만 얼어붙어서 아무 말도 못 했어.', english: 'I wanted to say, "Please come back later," but I froze up and couldn\'t say anything.' },
+      { id: 29, week: "week1", korean: "그래서 청소가 끝날 때까지 욕실에 갇혀 있었어.", english: "So I stayed stuck in the bathroom until they finished cleaning." },
+      { id: 30, week: "week1", korean: "그때는 영어를 전혀 못 해서 정말 답답했어.", english: "I was really frustrated because I couldn't speak English at all back then." },
+      { id: 31, week: "week1", korean: "그래서 영어 공부를 시작했지만 매번 실패했어.", english: "That's why I started studying English, but I failed every time." },
+      { id: 32, week: "week1", korean: "예전에는 외국인과 말할 때마다 긴장해서 얼어붙었어.", english: "Whenever I speak to foreigners, I used to get nervous and freeze up." },
+      { id: 33, week: "week1", korean: "하지만 지금은, 특히 Skye를 만난 이후로 덜 긴장해.", english: "But now, especially after meeting Skye, I feel less nervous." },
+      { id: 34, week: "week1", korean: "그녀는 항상 친절하고 나를 응원해줘.", english: "Because she's always kind to me and supports me." },
+      { id: 35, week: "week1", korean: "그녀는 내 영어의 안전지대 같아.", english: "She feels like my English comfort zone." },
+      { id: 36, week: "week1", korean: "하지만 그녀와 이야기하면서 여전히 영어로 말하기 전에 생각할 시간이 많이 필요하다는 걸 깨달았어.", english: "But when I talked to her, I realized that I still need a lot of time to think before speaking in English." },
+      { id: 37, week: "week1", korean: "나는 그녀와 더 자연스럽게 이야기하고 싶어.", english: "I really want to talk to her more naturally." },
+      { id: 38, week: "week1", korean: "그래서 영어를 그렇게 열심히 공부하고 있어.", english: "That's the second reason why I'm studying English so hard." },
+      { id: 39, week: "week1", korean: "네. 일본으로 가는 비행기에서 외국인이 제 옆자리에 앉았어요.", english: "Yes. On the plane to Japan, a foreigner sat next to me." },
+      { id: 40, week: "week1", korean: "요즘 영어를 배우고 있어서 그 사람과 정말 말해보고 싶었어.", english: "These days, now that I'm learning English, I really wanted to talk to him." },
+      { id: 41, week: "week1", korean: "하지만 용기가 없어서 망설이다가 결국 말을 걸지 못했어.", english: "But I didn't have the courage. So I hesitated and never talked to him." },
+      { id: 42, week: "week1", korean: "하지만 다음에는 꼭 시도해볼 거야.", english: "But next time, I'll definitely try." },
+      { id: 43, week: "week1", korean: "실례하지만 잠깐 이야기해도 될까요?", english: "Excuse me, can I talk to you for a second?" },
+      { id: 44, week: "week1", korean: "요즘 영어를 배우고 있어서 아직 초보자예요", english: "I'm learning English these days, so I'm still a beginner." },
+      { id: 45, week: "week1", korean: "하지만 원어민과 영어로 말해보고 싶어서 용기를 내서 말을 걸었어요", english: "But I really wanted to practice speaking English with a native speaker, so I worked up the courage to talk to you." },
+      { id: 46, week: "week1", korean: "어디에서 오셨어요?", english: "Where are you from?" },
+      { id: 47, week: "week2", korean: "Cambly는 1년치를 결제하면 더 저렴해지긴 해.", english: "Cambly does get cheaper if you pay for a year," },
+      { id: 48, week: "week2", korean: "하지만 1년을 통째로 등록하는 건 나한테는 좀 부담스러웠어.", english: "but I thought signing up for a whole year was a bit too much for me." },
+      { id: 49, week: "week2", korean: "italki는 원할 때마다 결제할 수 있어.", english: "With italki, you can pay whenever you want," },
+      { id: 50, week: "week2", korean: "그리고 가격은 튜터와 그들이 어디 출신인지에 따라 정말 달라져.", english: "and prices really depend on the tutor and where they're from." },
+      { id: 51, week: "week2", korean: "조금만 시간을 들여서 찾아보면 합리적인 가격의 튜터를 분명히 찾을 수 있어.", english: "If you spend a little time looking around, you can definitely find tutors at a reasonable price." },
+      { id: 52, week: "week2", korean: "내가 가장 좋아하는 한국 드라마 중 하나는 '나의 아저씨'야.", english: "One of my favorite Korean dramas is '나의 아저씨'." },
+      { id: 53, week: "week2", korean: "나는 아이유의 연기가 정말 좋았어.", english: "I really liked IU's acting." },
+      { id: 54, week: "week2", korean: "항상 그녀를 믿고 지지해주는 훌륭한 어른을 만나 상처받은 사람이 성장하는 모습을 보는 게 정말 감동적이었어.", english: "It was very touching to see a hurt person grow after meeting a great adult who always believes in her and supports her." },
+      { id: 55, week: "week2", korean: "나는 결과를 걱정하기보다 과정에 더 많은 시간을 쓰고 있어.", english: "I've been spending more time focusing on the process than worrying about the results." },
+      { id: 56, week: "week2", korean: "그래서 요즘은 결과가 바로 보이지 않아도 그냥 계속 공부해.", english: "So these days, even if I don't see the results, I just keep studying." },
+      { id: 57, week: "week2", korean: "나는 작은 변화들에 집중하고 있어.", english: "I've been focusing on small changes." },
+      { id: 58, week: "week2", korean: "아무리 느리더라도 멈추지 않는 게 더 중요해.", english: "No matter how slow it is, it's more important not to stop." },
+      { id: 59, week: "week2", korean: "솔직히 쉽지는 않지만, 그만한 가치가 있다고 생각해.", english: "To be honest, it's not easy, but I think it's worth it." },
+      { id: 60, week: "week2", korean: "부트캠프를 시작한 이후로 내 마인드가 바뀌었어.", english: "Since I started bootcamp, my mindset has changed." },
+      { id: 61, week: "week2", korean: "예전만큼 외국인과 말하는 것이 두렵지 않아.", english: "I'm not as afraid of talking to foreigners as I used to be." },
+      { id: 62, week: "week2", korean: "아무리 많은 실수를 해도 낙담하지 않고 계속 나아가.", english: "No matter how many mistakes I make, I don't get discouraged and keep going." },
+      { id: 63, week: "week2", korean: "나는 부트캠프 디스코드에서 혼자 영어 공부하며 시간을 보내는 걸 정말 좋아해.", english: "I really love spending time alone studying English on the Bootcamp Discord." },
+      { id: 64, week: "week2", korean: "그게 내가 스트레스를 푸는 방법이야.", english: "That's how I relieve stress." },
+      { id: 65, week: "week2", korean: "그의 엄마는 그가 태어난지 일주일도 되기전에 죽었고 그래서 나와 남편이 그를 구조했어요.", english: "His mom died before he was even a week old, so my husband and I rescued him." },
+      { id: 66, week: "week2", korean: "나는 알람을 맞추고 두시간마다 한번씩 우유를 타서 먹이곤 했어요", english: "I used to set an alarm and feed him milk every two hours." },
+      { id: 67, week: "week2", korean: "그래서 그는 나의 진짜 아들같은 느낌이 들어요.", english: "That's why he feels like my real son" },
+      { id: 68, week: "week2", korean: "나는 우리 고양이들이 언제나 행복하고 건강하기를 바래요", english: "I always hope our cats stay happy and healthy." },
+      { id: 69, week: "week2", korean: "그들은 나의 진짜 가족이에요.", english: "They are my real family." },
+      { id: 70, week: "week3", korean: "내 MBTI는 ENFP야.", english: "My MBTI is ENFP." },
+      { id: 71, week: "week3", korean: "나는 외향적인 면도 있고 내향적인 면도 있는 것 같아.", english: "I think I'm both extroverted and introverted." },
+      { id: 72, week: "week3", korean: "훌륭한 사람들 사이에 있으면 그들은 언제나 나에게 영감과 에너지를 줘.", english: "When I'm around great people, they always inspire me and give me energy." },
+      { id: 73, week: "week3", korean: "나는 집에서 혼자 시간을 보내는 것도 정말 좋아해.", english: "I also really love spending time alone at home." },
+      { id: 74, week: "week3", korean: "나는 완전 집순이야!", english: "I'm definitely a homebody." },
+      { id: 75, week: "week3", korean: "어릴 때는 밖에 나가서 사람들과 노는 걸 더 좋아했어.", english: "When I was younger, I liked going out and hanging out with people more." },
+      { id: 76, week: "week3", korean: "하지만 시간이 지나면서 사람들을 만나느라 시간을 쓰는 게 피곤할 수 있다는 걸 깨달았어.", english: "But over time, I realized that spending time meeting people can be exhausting." },
+      { id: 77, week: "week3", korean: "나는 무책임한 사람들을 정말 못 참아.", english: "I can't stand irresponsible people." },
+      { id: 78, week: "week3", korean: "어떤 사람들은 약속을 가볍게 여기고 핑계를 만들어.", english: "Some people treat promises lightly and make excuses." },
+      { id: 79, week: "week3", korean: "그리고 그들은 그걸 아무렇지 않게 넘겨버려.", english: "And they just brush it off like it's nothing." },
+      { id: 80, week: "week3", korean: "책임감 있는 태도는 나에게 정말 중요한 일이야.", english: "Being responsible is a big deal to me." },
+    ];
+
+    const WEEK_OPTIONS = [
+      { key: "all",   label: "전체",   count: 80 },
+      { key: "week1", label: "Week 1", count: 46 },
+      { key: "week2", label: "Week 2", count: 23 },
+      { key: "week3", label: "Week 3", count: 11 },
+      { key: "wrong", label: "오답",   count: null },
+    ];
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function App() {
+      const [weekFilter, setWeekFilter] = useState("all");
+      const [isShuffled, setIsShuffled] = useState(false);
+      const [deck, setDeck] = useState([...ALL_CARDS]);
+      const [currentIdx, setCurrentIdx] = useState(0);
+      const [flipped, setFlipped] = useState(false);
+      const [wrongIds, setWrongIds] = useState(new Set());
+      const [answered, setAnswered] = useState(new Set());
+      const [correctCount, setCorrectCount] = useState(0);
+      const [finished, setFinished] = useState(false);
+      const [popKey, setPopKey] = useState(0);
+
+      const wrongCards = ALL_CARDS.filter(c => wrongIds.has(c.id));
+
+      function buildDeck(filter, shuffled) {
+        let base = filter === "all"   ? ALL_CARDS
+                 : filter === "wrong" ? ALL_CARDS.filter(c => wrongIds.has(c.id))
+                 : ALL_CARDS.filter(c => c.week === filter);
+        return shuffled ? shuffle(base) : [...base];
+      }
+
+      function reset() {
+        setCurrentIdx(0);
+        setFlipped(false);
+        setAnswered(new Set());
+        setCorrectCount(0);
+        setFinished(false);
+      }
+
+      function selectFilter(filter) {
+        if (filter === "wrong" && wrongIds.size === 0) return;
+        const newDeck = buildDeck(filter, isShuffled);
+        setWeekFilter(filter);
+        setDeck(newDeck);
+        reset();
+        setPopKey(k => k + 1);
+      }
+
+      function toggleShuffle() {
+        const next = !isShuffled;
+        setIsShuffled(next);
+        const newDeck = buildDeck(weekFilter, next);
+        setDeck(newDeck);
+        reset();
+        setPopKey(k => k + 1);
+      }
+
+      const activeDeck = weekFilter === "wrong" ? wrongCards : deck;
+      const current = activeDeck[currentIdx];
+
+      function advance() {
+        setFlipped(false);
+        setTimeout(() => {
+          if (currentIdx + 1 >= activeDeck.length) setFinished(true);
+          else setCurrentIdx(i => i + 1);
+        }, 80);
+      }
+
+      function handleAnswer(correct) {
+        if (!flipped) return;
+        const id = current.id;
+        setAnswered(prev => new Set([...prev, id]));
+        if (correct) {
+          setCorrectCount(c => c + 1);
+          setWrongIds(prev => { const n = new Set(prev); n.delete(id); return n; });
+        } else {
+          setWrongIds(prev => new Set([...prev, id]));
+        }
+        advance();
+      }
+
+      const totalAnswered = answered.size;
+      const progress = activeDeck.length > 0 ? (totalAnswered / activeDeck.length) * 100 : 0;
+
+      return (
+        <div className="app">
+          {/* HEADER */}
+          <div className="hd">
+            <div className="hd-title">나오미의 <span>영어</span> 카드</div>
+            <div className="hd-right">
+              <div className={`shuf${isShuffled ? " on" : ""}`} onClick={toggleShuffle}>
+                🔀 {isShuffled ? "섞기 ON" : "순서대로"}
+              </div>
+              <div className="wpills">
+                {WEEK_OPTIONS.map(opt => (
+                  <button
+                    key={opt.key}
+                    className={`wp${opt.key === "wrong" ? " wrong-pill" : ""}${weekFilter === opt.key ? " on" : ""}`}
+                    onClick={() => selectFilter(opt.key)}
+                    disabled={opt.key === "wrong" && wrongIds.size === 0}
+                  >
+                    {opt.label}{opt.key === "wrong" ? ` ${wrongIds.size}` : opt.count ? ` ${opt.count}` : ""}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* PROGRESS */}
+          {!finished && activeDeck.length > 0 && (
+            <div className="pb-wrap">
+              <div className="pb-info">
+                <span>{totalAnswered} / {activeDeck.length} 완료 {isShuffled ? "🔀" : ""}</span>
+                <span>✅ {correctCount} &nbsp;❌ {wrongIds.size}</span>
+              </div>
+              <div className="pb"><div className="pb-fill" style={{width: `${progress}%`}} /></div>
+            </div>
+          )}
+
+          {/* EMPTY WRONG */}
+          {weekFilter === "wrong" && wrongCards.length === 0 && !finished ? (
+            <div className="area">
+              <div className="empty">
+                <div className="em">🎉</div>
+                <h2>오답 없음!</h2>
+                <p>틀린 문장이 없어요.<br />전체나 Week별 연습에서 틀린 문장이 생기면<br />여기서 모아서 다시 연습할 수 있어요.</p>
+              </div>
+            </div>
+
+          ) : finished ? (
+            /* FINISH */
+            <div className="fin">
+              <div className="fc">
+                <div className="fce">{wrongIds.size === 0 ? "🏆" : "💪"}</div>
+                <div className="fct">{wrongIds.size === 0 ? "완벽해요!" : "수고했어요!"}</div>
+                <div className="fcd">
+                  {activeDeck.length}문장 학습 완료!<br />
+                  {wrongIds.size > 0
+                    ? `틀린 문장 ${wrongIds.size}개를 오답 연습으로 다시 해봐요.`
+                    : "모든 문장을 맞혔어요! 🎊"}
+                </div>
+                <div className="sr">
+                  <div className="sb"><div className="sn sg">{correctCount}</div><div className="sl">맞은 문장</div></div>
+                  <div className="sb"><div className="sn sr2">{wrongIds.size}</div><div className="sl">틀린 문장</div></div>
+                </div>
+                <div className="fb">
+                  <button className="btn bs" onClick={() => { setDeck(buildDeck(weekFilter, isShuffled)); reset(); }}>다시 하기</button>
+                  {wrongIds.size > 0 && <button className="btn bp" onClick={() => selectFilter("wrong")}>오답만 연습</button>}
+                </div>
+              </div>
+            </div>
+
+          ) : (
+            /* CARD */
+            <div className="area">
+              <div key={popKey} className="scene pop" onClick={() => setFlipped(f => !f)}>
+                <div className={`inner${flipped ? " flip" : ""}`}>
+                  <div className="face front">
+                    <div className="lbl">🇰🇷 한국어</div>
+                    <div className="txt-ko">{current?.korean}</div>
+                    <div className="hint">탭해서 영어 보기 👆</div>
+                  </div>
+                  <div className="face back">
+                    <div style={{display:"flex",gap:8,alignItems:"center"}}>
+                      <div className="lbl">🇺🇸 English</div>
+                      <div className="week-tag">{current?.week?.toUpperCase()}</div>
+                    </div>
+                    <div className="txt-en">{current?.english}</div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="nav">
+                <button className="nb" onClick={() => { setFlipped(false); setTimeout(() => setCurrentIdx(i => i - 1), 80); }} disabled={currentIdx === 0}>←</button>
+                <div className="ctr">{currentIdx + 1} / {activeDeck.length}</div>
+                <button className="nb" onClick={advance}>→</button>
+              </div>
+
+              <div className="acts">
+                <button className="btn bw" onClick={() => handleAnswer(false)} disabled={!flipped}>✕ 틀렸어</button>
+                <button className="btn bs" onClick={advance}>건너뛰기</button>
+                <button className="btn bc" onClick={() => handleAnswer(true)} disabled={!flipped}>✓ 맞았어</button>
+              </div>
+
+              {wrongIds.size > 0 && (
+                <div className="wn" onClick={() => selectFilter("wrong")}>
+                  🔴 틀린 문장 {wrongIds.size}개 → 오답 연습하기
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
